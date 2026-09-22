@@ -21,7 +21,7 @@
   "author": "cdinapol",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^5.2.1"
   },
   "devDependencies": {
     "eslint": "^9.9.0",
