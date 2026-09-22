@@ -1,0 +1,57 @@
+name: Deploy to Kubernetes
+
+# Despliegue continuo hacia un cluster de Kubernetes.
+# Muestra: automatizacion de despliegue, environments con aprobaciones y trazabilidad.
+# NOTA (demo): usa un environment 'production' que puede requerir aprobacion manual.
+# El paso de kubectl esta preparado; en la demo se puede ejecutar contra AKS/EKS/on-prem
+# configurando el secret KUBE_CONFIG. Por defecto corre en modo simulacion (dry-run visual).
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Tag de la imagen a desplegar'
+        required: false
+        default: 'main'
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Render manifests
+        run: |
+          echo "Desplegando imagen tag: ${{ github.event.inputs.image_tag }}"
+          echo "----- Manifiestos de Kubernetes -----"
+          cat k8s/deployment.yaml
+          cat k8s/service.yaml
+
+      - name: Configure kubeconfig
+        if: ${{ env.KUBE_CONFIG != '' }}
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p $HOME/.kube
+          echo "$KUBE_CONFIG" | base64 -d > $HOME/.kube/config
+
+      - name: Apply manifests
+        if: ${{ env.KUBE_CONFIG != '' }}
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          kubectl apply -f k8s/deployment.yaml
+          kubectl apply -f k8s/service.yaml
+          kubectl rollout status deployment/devsecops-demo
+
+      - name: Deployment summary
+        run: |
+          echo "### Despliegue completado :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "Imagen: ghcr.io/${{ github.repository }}:${{ github.event.inputs.image_tag }}" >> $GITHUB_STEP_SUMMARY
+          echo "Environment: production" >> $GITHUB_STEP_SUMMARY

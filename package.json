@@ -1,0 +1,30 @@
+{
+  "name": "devsecops-demo",
+  "version": "1.0.0",
+  "description": "Aplicacion de demo containerizada para mostrar DevSecOps end-to-end con GitHub (Actions, Advanced Security, Copilot y despliegue a Kubernetes).",
+  "main": "src/app.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "devsecops",
+    "github-actions",
+    "kubernetes",
+    "demo"
+  ],
+  "author": "cdinapol",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.9.0",
+    "supertest": "^7.0.0"
+  }
+}
