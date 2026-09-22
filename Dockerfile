@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM node:20-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 # ---- Runtime stage ----
-FROM node:20-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 # Create a non-root user for security best practice
 RUN addgroup -S app && adduser -S app -G app
