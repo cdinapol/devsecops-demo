@@ -16,7 +16,7 @@ router.get('/', (_req, res) => {
 });
 
 router.get('/:id', (req, res) => {
-  const id = Number.parseInt(req.params.id, 10);
+  const id = req.params.id;
   const product = products.find((p) => p.id === id);
 
   if (!product) {
